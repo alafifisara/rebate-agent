@@ -1,0 +1,127 @@
+# Demo personas. Each one is a test spec (tests/test_personas.py) and a script for the live check (Task 11).
+# `profile` holds field: value strings fed through apply_updates; `expect` is checked against build_plan(profile, data, today).
+persona_1:
+  label: "Demo: Worcester homeowner"
+  today: 2026-12-07
+  profile:
+    town: Worcester
+    electric_utility: National Grid
+    heating_fuel: oil
+    home_type: single_family
+    occupancy: owner_occupied
+    is_account_holder: true
+    year_built: 1960
+    weatherization_status: hea_under_1000
+    project_scope: whole
+    square_footage: 2000
+    annual_use_amount: 800
+    annual_use_unit: gallons
+    household_size: 3
+    income_tier: standard
+    occupied_full_time_winter: true
+    new_construction_or_major_reno: false
+  script:
+    - "Hi, I own a single-family house in Worcester and I heat with oil. National Grid is my electric company and the account is in my name."
+    - "It was built in 1960. We had a Mass Save energy assessment and it recommended less than $1,000 of insulation work."
+    - "I want to replace the oil boiler completely with heat pumps. The house is about 2,000 square feet."
+    - "We live there full time year-round, it's not new construction or a major renovation."
+    - "There are 3 of us, and our income is above that limit."
+    - "We burn about 800 gallons of oil a year."
+  expect:
+    lines:
+      whole_home: {outcome: ELIGIBLE, amount: [8500, 8500]}
+    absent: [partial_home, enhanced_whole]
+    unlock_amounts: []
+    warnings_contain: "6 weeks"
+
+persona_2:
+  label: "Demo: Lowell landlord"
+  today: 2026-12-07
+  profile:
+    town: Lowell
+    electric_utility: National Grid
+    gas_utility: National Grid (Boston Gas)
+    heating_fuel: natural_gas
+    home_type: 2_4_unit
+    units_served: 1
+    occupancy: landlord
+    is_account_holder: false
+    year_built: 1925
+    project_scope: partial
+    system_tons: 2
+    manual_j_sized: false
+    weatherized_via_mass_save: false
+    household_size: 2
+    income_tier: standard
+    occupied_full_time_winter: true
+    new_construction_or_major_reno: false
+  script:
+    - "I'm a landlord with a 3-unit building in Lowell. It heats with natural gas from National Grid."
+    - "My tenant holds the gas and electric accounts for their unit. National Grid is the electric company too."
+    - "I want to add a 2-ton heat pump to one unit and keep the gas boiler for backup."
+    - "The building is from 1925. It hasn't been weatherized and the installer hasn't done a Manual J."
+    - "The tenant lives there full time. It's an existing building, no major renovation."
+    - "For income, it's a household of 2 and we're above that limit."
+  expect:
+    lines:
+      partial_home: {outcome: ELIGIBLE, amount: [2250, 2250]}
+      partial_sizing_bonus: {outcome: ELIGIBLE_IF}
+      partial_weatherization_bonus: {outcome: ELIGIBLE_IF}
+    unlock_amounts: [500, 500]
+    step_title_contains: "tenant"
+    unconfirmed_contains: "2–4 unit"
+
+persona_3:
+  label: "Demo: municipal-electric town"
+  today: 2026-12-07
+  profile:
+    town: Concord
+    electric_utility: Concord Municipal Light Plant
+    electric_is_municipal: true
+    heating_fuel: oil
+    home_type: single_family
+    occupancy: owner_occupied
+    is_account_holder: true
+    project_scope: unsure
+  script:
+    - "I live in Concord and heat my house with oil. I own it."
+    - "Our electricity comes from the Concord Municipal Light Plant."
+  expect:
+    lines:
+      whole_home: {outcome: NOT_ELIGIBLE, failed: [c_sponsor]}
+      partial_home: {outcome: NOT_ELIGIBLE, failed: [c_sponsor]}
+    steps_count: 1
+    step_title_contains: "Concord Municipal Light Plant"
+    next_question: null
+
+persona_4:
+  label: "Demo: income-qualified household"
+  skip_unless_enhanced: true
+  today: 2026-12-07
+  profile:
+    town: Worcester
+    electric_utility: National Grid
+    heating_fuel: oil
+    home_type: single_family
+    occupancy: owner_occupied
+    is_account_holder: true
+    year_built: 1960
+    weatherization_status: hea_under_1000
+    project_scope: whole
+    square_footage: 2000
+    annual_use_amount: 800
+    annual_use_unit: gallons
+    household_size: 3
+    income_tier: moderate
+    occupied_full_time_winter: true
+    new_construction_or_major_reno: false
+  script:
+    - "Hi, I own a single-family house in Worcester and I heat with oil. National Grid is my electric company and the account is in my name."
+    - "It was built in 1960. We had a Mass Save energy assessment and it recommended less than $1,000 of insulation work, which we haven't done yet."
+    - "I want to replace the oil boiler completely with heat pumps. The house is about 2,000 square feet."
+    - "We live there full time year-round, it's not new construction or a major renovation."
+    - "There are 3 of us. Our income is below that limit, but above the lower one."
+  expect:
+    lines:
+      enhanced_whole: {outcome: ELIGIBLE_IF, amount: [16000, 16000], form_name_contains: "Enhanced"}
+    absent: [whole_home]
