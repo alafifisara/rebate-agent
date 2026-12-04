@@ -11,15 +11,18 @@ from agent.loop import run_turn
 from agent.tools import AgentState
 from config import APP_NAME
 from engine.personas import load_personas, persona_profile
-from ui.render import CSS, plan_to_markdown, render_plan
+from ui.pdf import plan_to_pdf
+from ui.render import CSS, LOGO_SVG, MARK_SVG, header_html, render_plan
 
 GREETING = ("Hi, I'm RebateRoute. I'll help you find the Mass Save heat pump rebates you qualify for, "
             "one question at a time. What town is the home in?")
 API_ERROR = "Couldn't reach the assistant — try again."
 NO_CREDENTIALS = "No Claude credentials found. Run `ant auth login` or set ANTHROPIC_API_KEY, then try again."
 
-st.set_page_config(page_title=APP_NAME, layout="wide")
+st.set_page_config(page_title=APP_NAME, page_icon=str(MARK_SVG), layout="wide")
 st.markdown(CSS, unsafe_allow_html=True)
+st.logo(str(LOGO_SVG), size="large", icon_image=str(MARK_SVG))
+AVATAR = {"assistant": str(MARK_SVG), "user": None}
 
 
 def _reset() -> None:
@@ -53,20 +56,28 @@ if "state" not in st.session_state:
 
 with st.sidebar:
     st.subheader("Try a demo")
+    st.caption("Load a sample household to see a finished plan.")
     for pid, persona in load_personas().items():
         st.button(persona["label"], key=f"demo_{pid}", on_click=_load_persona, args=(pid,), use_container_width=True)
+    st.divider()
     st.button("Reset", on_click=_reset, use_container_width=True)
 
-st.title(APP_NAME)
+st.markdown(header_html(), unsafe_allow_html=True)
 st.caption("Not affiliated with Mass Save · 2026 program terms")
 
 chat, panel = st.columns([3, 2], gap="large")
 state: AgentState = st.session_state.state
 
 with panel:
-    st.header("Your rebate plan")
-    panel_slot = st.empty()
+    card = st.container(border=True, key="plan_panel")
+    card.header("Your rebate plan")
+    panel_slot = card.empty()
 render_plan(state.plan, panel_slot.container())
+if state.plan.results_ready:  # nothing worth saving before the results are in
+    card.download_button("Save my rebate plan", plan_to_pdf(state.plan), "rebate-plan.pdf", mime="application/pdf",
+                         key="save_plan", type="primary", icon=":material/download:", on_click="ignore",
+                         use_container_width=True)
+    card.caption("Your rebates, forms and next steps in one PDF.")
 
 
 def _redraw_panel(plan) -> None:
@@ -76,11 +87,11 @@ def _redraw_panel(plan) -> None:
 with chat:
     messages = st.container()  # drawn above the input box, so new messages land above it too
     for role, text in st.session_state.display:
-        messages.chat_message(role).markdown(text)
+        messages.chat_message(role, avatar=AVATAR[role]).markdown(text)
     prompt = st.chat_input("Type your answer")
     if prompt:
         messages.chat_message("user").markdown(prompt)
-        bubble = messages.chat_message("assistant").empty()
+        bubble = messages.chat_message("assistant", avatar=AVATAR["assistant"]).empty()
         buf: list[str] = []
 
         def _on_text(chunk: str) -> None:
@@ -103,7 +114,4 @@ with chat:
         else:
             st.session_state.demo_note = None
             st.session_state.display += [("user", prompt), ("assistant", "".join(buf))]
-            st.rerun()  # redraw the panel and the download from the final plan
-
-st.sidebar.download_button("Download plan", plan_to_markdown(state.plan), "rebate-plan.md",
-                           use_container_width=True)
+            st.rerun()  # redraw the panel and the save button from the final plan

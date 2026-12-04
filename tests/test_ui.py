@@ -11,7 +11,7 @@ APP = str(ROOT / "app.py")  # AppTest resolves relative paths against this file,
 
 def test_header_and_disclaimer():
     at = AppTest.from_file(APP).run()
-    assert not at.exception and any("RebateRoute" in t.value for t in at.title)
+    assert not at.exception and any('class="rr-hero"' in m.value and "RebateRoute" in m.value for m in at.markdown)
     assert any("Not affiliated with Mass Save" in c.value for c in at.caption)
 def test_demo_persona_fills_panel():
     at = AppTest.from_file(APP).run()
@@ -123,3 +123,28 @@ def test_progress_says_around_15():
     data = load_rule_data()
     assert progress_text(build_plan(Profile(town="Cambridge"), data, D)).startswith("1 of around 15 questions answered.")
     assert "around 15 short questions" in SYSTEM_PROMPT
+
+# Save my rebate plan: a PDF, offered in the plan panel once the results are in
+def test_pdf_has_the_plan():
+    import io
+    from pypdf import PdfReader
+    from ui.pdf import plan_to_pdf
+    out = plan_to_pdf(build_plan(persona_profile("persona_1"), load_rule_data(), D), D)
+    assert out.startswith(b"%PDF")
+    text = "".join(p.extract_text() for p in PdfReader(io.BytesIO(out)).pages)
+    for h in ("You qualify for", "You could unlock", "Next steps", "Couldn't confirm", "What we know", "$8,500"):
+        assert h in text
+def test_pdf_builds_for_every_demo_and_an_empty_plan():
+    from engine.personas import load_personas
+    from engine.profile import Profile
+    from ui.pdf import plan_to_pdf
+    data = load_rule_data()
+    for pid in load_personas():
+        assert plan_to_pdf(build_plan(persona_profile(pid), data, D), D).startswith(b"%PDF")
+    assert plan_to_pdf(build_plan(Profile(), data, D), D).startswith(b"%PDF")
+def test_save_button_only_once_results_are_in():
+    at = AppTest.from_file(APP).run()
+    assert not at.get("download_button")
+    at.sidebar.button[0].click().run()
+    buttons = at.get("download_button")
+    assert len(buttons) == 1 and buttons[0].proto.label == "Save my rebate plan"

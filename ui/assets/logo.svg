@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 196 40" width="196" height="40" role="img" aria-label="RebateRoute">
+  <rect width="40" height="40" rx="10" fill="#C0543A"/>
+  <g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8.5 19.5 20 10l11.5 9.5" stroke-width="2.6"/>
+    <path d="M11.5 17.5V30.5h17V17.5" stroke-width="2.6"/>
+    <path d="M15 26.5c3.5 0 3.5-4.5 7-4.5h1.5" stroke-width="1.9" stroke-dasharray="0.01 3.2"/>
+  </g>
+  <circle cx="15" cy="26.5" r="1.4" fill="#fff"/>
+  <circle cx="25.2" cy="22" r="2.5" fill="#fff"/>
+  <circle cx="25.2" cy="22" r="1" fill="#C0543A"/>
+  <text x="50" y="28" font-family="'DM Sans','Helvetica Neue',Arial,sans-serif" font-size="23" font-weight="700" letter-spacing="-0.6"><tspan fill="#302E2D">Rebate</tspan><tspan fill="#C0543A">Route</tspan></text>
+</svg>
