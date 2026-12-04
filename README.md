@@ -19,40 +19,59 @@ Not affiliated with Mass Save. Uses the 2026 program terms.
 
 ## Project status
 
-**Built.** All 11 tasks of the plan are done, with tests. The live check against the real Claude API (`RUN_LIVE=1`) has not been run yet: it needs Claude credentials. Demo is before Dec 31, 2026.
+**Built.** All 11 tasks of the plan are done, with tests. Since then: shorter agent replies, a panel that fills in as you answer, RebateRoute branding, and a **Save my rebate plan** PDF. The live check against the real Claude API (`RUN_LIVE=1`) has not been run yet. Demo is before Dec 31, 2026.
 
 | Document | What it is |
 |---|---|
 | [Design](docs/superpowers/specs/2026-12-04-rebate-agent-design.md) | What the agent does, scope, the data needed, the demo personas, and the decisions made |
 | [Implementation plan](docs/superpowers/plans/2026-12-04-rebate-agent.md) | 11 tasks, each with its own tests, in build order |
+| [Testing guide](docs/TESTING.md) | How to test the agent: offline tests, demo buttons, what to type in the chat, and the live check |
 
 Git: this folder is a clone of the team repo [`alafifisara/rebate-agent`](https://github.com/alafifisara/rebate-agent) (`origin`).
 
-## Running it
+## Getting started
+
+You need Python 3.13 and, to chat with the agent, Claude API credentials.
 
 ```bash
+git clone https://github.com/alafifisara/rebate-agent && cd rebate-agent
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-ant auth login            # or set ANTHROPIC_API_KEY
-.venv/bin/python -m rag.ingest        # rebuilds data/docs/chunks.json from the documents
-.venv/bin/streamlit run app.py        # the chat app
-.venv/bin/pytest                      # all offline tests; no API calls
-RUN_LIVE=1 .venv/bin/pytest -m live   # plays each demo persona against the real API
-.venv/bin/python -m agent.cli --persona persona_1   # one persona, prints the transcript and the plan
+.venv/bin/pytest                      # all offline tests, no API calls: expect ~103 passed, 5 skipped
+.venv/bin/streamlit run app.py        # the chat app, at http://localhost:8501
 ```
 
-The sidebar's demo buttons load a persona's answers straight into the plan, with no API call. To see the agent at work, type the answers into the chat instead.
+**Credentials.** The app and the live checks use the Anthropic SDK, which finds credentials on its own. Do one of these:
+
+- `export ANTHROPIC_API_KEY=sk-ant-...` with a key from [console.anthropic.com](https://console.anthropic.com), or
+- `ant auth login` if you have the `ant` CLI.
+
+Don't commit a key. `.env` and `.streamlit/secrets.toml` are in `.gitignore`.
+
+Without credentials, the demo buttons and the PDF still work. Only the chat needs the API.
+
+Other commands:
+
+```bash
+RUN_LIVE=1 .venv/bin/pytest -m live                  # plays each demo persona against the real API
+.venv/bin/python -m agent.cli --persona persona_1     # one persona: prints the transcript and the plan
+.venv/bin/python -m rag.ingest                        # only after changing data/docs/: rebuilds chunks.json
+```
+
+The sidebar's demo buttons load a persona's answers straight into the plan, with no API call. To see the agent at work, type the answers into the chat instead. **[docs/TESTING.md](docs/TESTING.md)** has what to type and what to expect.
 
 ## Where things are
 
 | Path | What it holds |
 |---|---|
-| `app.py`, `ui/` | Streamlit app: chat on the left, the rebate plan on the right |
+| `app.py`, `ui/` | Streamlit app: chat on the left, the rebate plan on the right. `ui/render.py` draws the panel, `ui/pdf.py` makes the downloadable PDF, `ui/assets/` holds the logo |
 | `agent/` | Claude system prompt, the three tools (`update_profile`, `lookup_utility`, `search_documents`), the tool loop, and the persona CLI |
 | `engine/` | The rules engine: user profile, rule loading, eligibility, the plan, savings estimate, town-to-utility lookup |
 | `rag/` | Splits the documents into page chunks and searches them (BM25) |
 | `data/rules/` | Rebates, conditions, income limits and program settings, each row with its source page |
 | `data/docs/` | The Mass Save documents the agent searches, with `manifest.yaml` |
 | `data/demo/personas.yaml` | The demo personas: their answers, chat script and expected plan |
+| `tests/` | Offline tests for every part, plus `test_live.py` (API, opt-in) |
+| `config.py` | App name, Claude model and effort setting |
 | `heat-pump-rebate-form.pdf`, `rebate_rules.csv` | The original form and first draft of the rules. `data/rules/` replaces the draft; both files stay for the team. |
 
 ## Demo personas
