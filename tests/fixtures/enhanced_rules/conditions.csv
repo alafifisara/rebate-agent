@@ -1,0 +1,25 @@
+condition_id,rebate_id,field,op,value,kind,text,action,source
+c_displaces,whole_home,displaces_eligible_heat,is_true,,hard,"You're replacing oil, propane, electric resistance or natural gas heat.","Non-fossil, non-resistance homes use the basic heat pump rebate form (MassSave.com/BasicHPRebate).",form p.2 (eligibility check); p.3 footnote 2
+c_displaces_partial,partial_home,displaces_eligible_heat,is_true,,hard,"You're replacing oil, propane, electric resistance or natural gas heat.","Non-fossil, non-resistance homes use the basic heat pump rebate form (MassSave.com/BasicHPRebate).",form p.2 (eligibility check); p.3 footnote 2
+c_sponsor,*,sponsor_ok,is_true,,hard,"Your utility for your heating fuel is a Mass Save sponsor (municipal electric customers qualify only if they heat with gas from a sponsor).",,form p.2 footnote 2; p.4
+c_account,*,account_ok,is_true,,hard,"You hold the utility account, or you're the landlord and your tenant does.",,form p.4
+c_winter,*,occupied_full_time_winter,is_true,,hard,The home is lived in full-time during the winter heating season.,,form p.4
+c_newcon,*,new_construction_or_major_reno,is_false,,hard,"It's an existing home, not new construction or a major renovation.",,form p.4
+c_weatherized,whole_home,weatherized,is_true,,unlockable,"Your home counts as weatherized (built 2000 or later, an energy assessment found under $1,000 of work, or past recommendations are done).",Book a free Home Energy Assessment at MassSave.com/HEA and complete the recommended weatherization.,form p.2 footnote 3
+c_wx_bonus,partial_weatherization_bonus,weatherized_via_mass_save,is_true,,unlockable,Weatherized through Mass Save.,Weatherize through Mass Save before the install or up to 6 months after.,form p.3
+c_sizing_bonus,partial_sizing_bonus,manual_j_sized,is_true,,unlockable,System sized to 90–120% of your heating load (Manual J).,Ask your installer for a Manual J load calculation and sizing to 90–120%.,form p.3
+k_qpl,*,,,,checklist,Equipment must be on the Mass Save Heat Pump Qualified Product List (MassSave.com/HPQPL).,,form p.4
+k_hpin,*,,,,checklist,Use an installer in the Mass Save Heat Pump Installer Network (MassSave.com/FindAHeatPumpInstaller).,,form p.2
+k_nocombine,*,,,,checklist,Can't be combined with other utility offers for the same equipment; the HEAT Loan is OK.,,form p.4
+k_cost,*,,,,checklist,The rebate can't exceed your total install cost.,,form p.2
+k_verify,whole_home,,,,checklist,Signed whole-home heat pump verification form; one whole-home rebate per customer account.,,form p.2
+k_replace,whole_home,,,,checklist,The heat pump must replace your existing primary heating system.,,form p.2
+k_ic,partial_home,,,,checklist,"An integrated control for zones still on oil, propane or gas, or the old heat removed or disabled there, noted on the invoice.",,form p.2 footnote 4
+c_enh_fuel,enhanced_whole,heating_fuel,in,oil;propane;electric_resistance,hard,"You're replacing oil, propane or electric resistance heat (natural gas homes can't use the enhanced rebate).",,enhanced form p.2; enhanced rebates page
+c_enh_fuel_partial,enhanced_partial,heating_fuel,in,oil;propane;electric_resistance,hard,"You're replacing oil, propane or electric resistance heat (natural gas homes can't use the enhanced rebate).",,enhanced form p.2; enhanced rebates page
+c_enh_wx,enhanced_whole,weatherization_status,eq,recs_completed_since_2013,unlockable,Every weatherization upgrade your Home Energy Assessment recommended is done.,"Book a Home Energy Assessment (MassSave.com/HEA, 866-527-7283) and complete all recommended weatherization; it's no cost for income-verified customers.",enhanced form p.2 (How it works 2)
+c_enh_wx_partial,enhanced_partial,weatherization_status,eq,recs_completed_since_2013,unlockable,Every weatherization upgrade your Home Energy Assessment recommended is done.,"Book a Home Energy Assessment (MassSave.com/HEA, 866-527-7283) and complete all recommended weatherization; it's no cost for income-verified customers.",enhanced form p.2 (How it works 2)
+k_enh_income,enhanced_whole,,,,checklist,"Verify your household income before submitting: MassSave.com/Enhanced or 866-527-7283 (Cape Light Compact customers: 800-797-6699).",,enhanced form p.2 (How it works 1)
+k_enh_income_partial,enhanced_partial,,,,checklist,"Verify your household income before submitting: MassSave.com/Enhanced or 866-527-7283 (Cape Light Compact customers: 800-797-6699).",,enhanced form p.2 (How it works 1)
+k_enh_verify,enhanced_whole,,,,checklist,Signed whole-home heat pump verification form; the home must be an individually metered 1–4 unit building or a townhouse.,,enhanced form p.2; enhanced rebates page
+k_enh_ic,enhanced_partial,,,,checklist,"If an oil or propane system stays in place, an integrated control must be installed.",,enhanced form p.2; enhanced rebates page
