@@ -26,4 +26,4 @@ def test_persona_live(pid):
     st, texts, tool_results = run_persona(pid, anthropic.Anthropic())
     expected = build_plan(persona_profile(pid), st.data, st.today)
     assert outcomes(st.plan) == outcomes(expected)               # same verdicts per rebate_id
-    assert unsourced_dollars(texts, tool_results) == set()      # anti-goal: no invented dollars
+    assert unsourced_dollars(texts, tool_results, PERSONAS[pid]["script"]) == set()      # anti-goal: no invented dollars

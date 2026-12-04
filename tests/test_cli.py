@@ -33,3 +33,8 @@ def test_unsourced_dollars_normalizes_commas():
     tool = ['{"amount": [2250, 2250], "formula": "$1,125 per ton, up to $8,500"}']
     assert unsourced_dollars(["You could get $2,250 (that's $1,125 per ton), capped at $8,500."], tool) == set()
     assert unsourced_dollars(["Probably about $3,000."], tool) == {"$3,000"}
+
+def test_figures_the_user_said_are_not_invented():
+    from agent.cli import unsourced_dollars
+    assert unsourced_dollars(["Since it recommended under $1,000 of work, ..."], ["{}"], ["It recommended less than $1,000 of insulation work."]) == set()
+    assert unsourced_dollars(["That's $1,200."], ["{}"], ["It recommended less than $1,000."]) == {"$1,200"}

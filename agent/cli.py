@@ -28,9 +28,10 @@ def run_persona(persona_id: str, client) -> tuple[AgentState, list[str], list[st
     return state, texts, tool_results
 
 
-def unsourced_dollars(texts: list[str], tool_results: list[str]) -> set[str]:
-    """Dollar figures Claude stated that appear in no tool result (compared as plain digits, so $8,500 matches 8500)."""
-    sourced = {re.sub(r"\D", "", n) for n in re.findall(r"\d[\d,]*", " ".join(tool_results))}
+def unsourced_dollars(texts: list[str], tool_results: list[str], user_lines: list[str] = ()) -> set[str]:
+    """Dollar figures Claude stated that appear in no tool result and that the user never said
+    (compared as plain digits, so $8,500 matches 8500)."""
+    sourced = {re.sub(r"\D", "", n) for n in re.findall(r"\d[\d,]*", " ".join([*tool_results, *user_lines]))}
     return {s for s in re.findall(r"\$\d[\d,]*\d|\$\d", " ".join(texts)) if re.sub(r"\D", "", s) not in sourced}
 
 
@@ -42,7 +43,7 @@ def main(argv: list[str] | None = None) -> int:
     for user_line, reply in zip(load_personas()[args.persona]["script"], texts):
         print(f"USER: {user_line}\n\nRebateRoute: {reply}\n")
     print(json.dumps(plan_summary(state.plan), indent=2, default=str))
-    if missing := unsourced_dollars(texts, tool_results):
+    if missing := unsourced_dollars(texts, tool_results, load_personas()[args.persona]["script"]):
         print(f"\nWARNING: figures not found in any tool result: {sorted(missing)}")
     return 0
 
