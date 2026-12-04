@@ -1,0 +1,7 @@
+# Test fixture with round numbers. Not real prices.
+fuels:
+  oil: {btu_per_unit: 138500, unit: gallons, efficiency: 0.80, price: 4.00, price_source: fixture, price_date: 2026-01-01}
+heat_pump: {seasonal_cop: 2.8, source: fixture}
+electricity: {price_per_kwh: 0.30, source: fixture, date: 2026-01-01}
+hot_water_share: 0.15
+hot_water_share_source: fixture
