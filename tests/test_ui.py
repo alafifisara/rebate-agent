@@ -1,0 +1,54 @@
+from datetime import date
+from streamlit.testing.v1 import AppTest
+from engine.data import load_rule_data
+from engine.personas import persona_profile
+from engine.plan import build_plan
+from ui.render import plan_to_markdown
+from config import ROOT
+
+D = date(2026, 12, 7)
+APP = str(ROOT / "app.py")  # AppTest resolves relative paths against this file, not the cwd
+
+def test_header_and_disclaimer():
+    at = AppTest.from_file(APP).run()
+    assert not at.exception and any("RebateRoute" in t.value for t in at.title)
+    assert any("Not affiliated with Mass Save" in c.value for c in at.caption)
+def test_demo_persona_fills_panel():
+    at = AppTest.from_file(APP).run()
+    at.sidebar.button[0].click().run()
+    assert any("$8,500" in m.value for m in at.markdown)
+def test_markdown_sections():
+    md = plan_to_markdown(build_plan(persona_profile("persona_2"), load_rule_data(), D))
+    for h in ("You qualify for", "You could unlock", "Next steps", "Couldn't confirm"): assert h in md
+
+# Beyond the plan
+def test_markdown_section_order_and_amounts():
+    md = plan_to_markdown(build_plan(persona_profile("persona_2"), load_rule_data(), D))
+    heads = ["You qualify for", "You could unlock", "Next steps", "Couldn't confirm", "What we know"]
+    assert [md.index(h) for h in heads] == sorted(md.index(h) for h in heads)
+    assert "$2,250" in md and "$500" in md
+def test_reset_clears_panel():
+    at = AppTest.from_file(APP).run()
+    at.sidebar.button[0].click().run()
+    assert any('class="rr-chip"' in m.value for m in at.markdown)  # the demo's facts are listed under What we know
+    reset = next(b for b in at.sidebar.button if b.label == "Reset")
+    reset.click().run()
+    assert not at.exception
+    assert not any('class="rr-chip"' in m.value for m in at.markdown)
+    assert len(at.chat_message) == 1  # just the greeting
+def test_chat_turn_updates_panel_and_transcript():
+    from tests.test_agent import FakeClient, text_msg, tool_use_msg
+    at = AppTest.from_file(APP).run()
+    at.session_state["client"] = FakeClient([
+        tool_use_msg("update_profile", {"updates": [{"field": "town", "value": "Worcester"}]}), text_msg("Thanks!")])
+    at.chat_input[0].set_value("I'm in Worcester").run()
+    assert not at.exception
+    assert [m.markdown[0].value for m in at.chat_message][-2:] == ["I'm in Worcester", "Thanks!"]
+    assert any('class="rr-chip"' in m.value and "Worcester" in m.value for m in at.markdown)
+def test_chat_api_error_shows_message_and_keeps_nothing():
+    from tests.test_agent import APIConnectionErrorStub, FakeClient
+    at = AppTest.from_file(APP).run()
+    at.session_state["client"] = FakeClient([APIConnectionErrorStub()])
+    at.chat_input[0].set_value("hello").run()
+    assert any("Couldn't reach the assistant" in e.value for e in at.error)
+    assert at.session_state["history"] == []
