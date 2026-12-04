@@ -1,0 +1,51 @@
+# Source documents for the rules and for document search. Web pages are saved as visible text only.
+- doc_id: rebate_form
+  title: Residential Air Source Heat Pump Rebate Form (2026)
+  url: https://www.masssave.com/ASHPRebate
+  file: heat-pump-rebate-form.pdf
+  retrieved: 2026-12-03  # file supplied by the team (form footer: Oct 2026)
+- doc_id: enhanced_form
+  title: Enhanced Residential Heat Pump Rebate Form (2026)
+  url: https://www.masssave.com/EnhancedHPRebate
+  file: enhanced-heat-pump-rebate-form.pdf
+  retrieved: 2026-12-04
+- doc_id: enhanced_rebates_page
+  title: Enhanced Heating and Cooling Equipment Rebates (Mass Save page)
+  url: https://www.masssave.com/residential/rebates-offers-services/income-based-offers/save-with-enhanced-incentives/enhanced-heating-and-cooling-rebates
+  file: enhanced-heating-cooling-rebates.txt
+  retrieved: 2026-12-04
+- doc_id: income_limits
+  title: Income-Based Assistance and income limits (Mass Save page)
+  url: https://www.masssave.com/Income
+  file: income-based-offers.txt
+  retrieved: 2026-12-04
+- doc_id: basic_form
+  title: Basic Heat Pump Rebate Form (2026)
+  url: https://www.masssave.com/BasicHPRebate
+  file: basic-heat-pump-rebate-form.pdf
+  retrieved: 2026-12-04
+- doc_id: whole_home_verification
+  title: Whole-home Heat Pump Verification Form (2025 edition)
+  url: https://www.masssave.com/-/media/Files/PDFs/Save/Residential/rebate-forms/2025_24-MASG-0078_RR-HVAC_Whole-Home-Verification_121024.pdf
+  file: whole-home-verification-form-2025.pdf
+  retrieved: 2026-12-04
+- doc_id: hea
+  title: Home Energy Assessments (Mass Save page)
+  url: https://www.masssave.com/HEA
+  file: home-energy-assessments.txt
+  retrieved: 2026-12-04
+- doc_id: heat_loan
+  title: HEAT Loan 0% financing (Mass Save page)
+  url: https://www.masssave.com/HEATLoan
+  file: heat-loan-financing.txt
+  retrieved: 2026-12-04
+- doc_id: renters_landlords
+  title: Resources for renters (Mass Save page)
+  url: https://www.masssave.com/residential/for-renters
+  file: renters.txt
+  retrieved: 2026-12-04
+- doc_id: landlords_1_4
+  title: Landlords with 1-4 unit properties (Mass Save page)
+  url: https://www.masssave.com/multi-family/energy-assessments/landlords-with-1-4-unit-properties
+  file: landlords-1-4-units.txt
+  retrieved: 2026-12-04
