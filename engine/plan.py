@@ -55,6 +55,12 @@ class RebatePlan:
     profile_chips: list[tuple[str, str]]
     savings: object | None
     next_question: NextQuestion | None
+    progress: tuple[int, int] = (0, 0)  # (answered, rough total) of the required questions
+
+    @property
+    def results_ready(self) -> bool:
+        """All required questions are answered (or nothing can qualify); only optional ones may remain."""
+        return self.next_question is None or self.next_question.field in OPTIONAL_QUESTIONS
 
 
 ENHANCED_POINTER = "You may qualify for the income-based enhanced rebate — check MassSave.com/Income"
@@ -183,14 +189,14 @@ def _income_hint(profile: Profile, data: RuleData) -> str:
     return "Ask yes/no whether household income is below the Mass Save limit for their size (MassSave.com/Income); record declined if they'd rather not say."
 
 
-def next_question(profile: Profile, data: RuleData, plan_results: list[RebateLine]) -> NextQuestion | None:
-    main = [l for l in plan_results if not data.rebates[l.rebate_id].bonus_of]
-    if main and all(l.outcome is Outcome.NOT_ELIGIBLE for l in main):
-        return None
-    p = profile
+OPTIONAL_QUESTIONS = ("annual_use_amount", "annual_use_unit")  # only for the savings estimate
+
+
+def _question_order(p: Profile, data: RuleData) -> list[tuple[str, bool]]:
+    """Every question in the order asked, with whether it applies given the answers so far."""
     partial_or_unsure = p.project_scope in (None, "partial", "unsure")
     has_limits = bool(data.income_limits)
-    order = [
+    return [
         ("town", True),
         ("electric_utility", True),
         ("heating_fuel", True),
@@ -213,11 +219,28 @@ def next_question(profile: Profile, data: RuleData, plan_results: list[RebateLin
         ("annual_use_amount", True),
         ("annual_use_unit", True),
     ]
-    for name, applies in order:
+
+
+def next_question(profile: Profile, data: RuleData, plan_results: list[RebateLine]) -> NextQuestion | None:
+    main = [l for l in plan_results if not data.rebates[l.rebate_id].bonus_of]
+    if main and all(l.outcome is Outcome.NOT_ELIGIBLE for l in main):
+        return None
+    p = profile
+    for name, applies in _question_order(p, data):
         if applies and getattr(p, name) is None:
             hint = _income_hint(p, data) if name == "income_tier" else QUESTION_HINTS[name]
             return NextQuestion(name, hint)
     return None
+
+
+def question_progress(p: Profile, data: RuleData) -> tuple[int, int]:
+    """(answered, rough total) of the required questions. The total shifts as answers rule questions in or out."""
+    required = [(n, applies) for n, applies in _question_order(p, data) if n not in OPTIONAL_QUESTIONS]
+    answered = sum(1 for n, _ in required if getattr(p, n) is not None)
+    left = sum(1 for n, applies in required if applies and getattr(p, n) is None)
+    if p.system_tons is None and p.square_footage is None:
+        left -= 1  # tons or square feet: one question, not two
+    return answered, answered + left
 
 
 def _checklist(data: RuleData, rebate_ids: list[str]) -> list[str]:
@@ -336,7 +359,7 @@ def build_plan(profile: Profile, data: RuleData, today: date, savings_fn=None) -
         qualified=qualified, eligible_if=eligible_if, not_eligible=not_eligible, unlocks=unlocks,
         next_steps=_steps(profile, data, lines, d), unconfirmed=unconfirmed, warnings=warnings,
         profile_chips=_profile_chips(profile), savings=savings,
-        next_question=next_question(profile, data, lines),
+        next_question=next_question(profile, data, lines), progress=question_progress(profile, data),
     )
 
 

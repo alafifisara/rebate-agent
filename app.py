@@ -1,5 +1,6 @@
 """RebateRoute: chat on the left, the live rebate plan on the right. Run with `streamlit run app.py`."""
 import json
+import traceback
 from dataclasses import asdict
 from datetime import date
 
@@ -91,9 +92,11 @@ with chat:
             user_text = f"{st.session_state.demo_note}\n\n{prompt}"
         try:
             run_turn(_client(), state, st.session_state.history, user_text, _on_text, _redraw_panel)
-        except anthropic.APIError:
+        except anthropic.APIError as e:
             bubble.empty()
-            st.error(API_ERROR)
+            traceback.print_exc()
+            status = getattr(e, "status_code", None)
+            st.error(f"{API_ERROR}\n\nDetails: {type(e).__name__}{f' ({status})' if status else ''}: {e}")
         except anthropic.AnthropicError:  # raised before any request, e.g. no credentials
             bubble.empty()
             st.error(NO_CREDENTIALS)

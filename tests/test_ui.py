@@ -30,11 +30,11 @@ def test_markdown_section_order_and_amounts():
 def test_reset_clears_panel():
     at = AppTest.from_file(APP).run()
     at.sidebar.button[0].click().run()
-    assert any('class="rr-chip"' in m.value for m in at.markdown)  # the demo's facts are listed under What we know
+    assert any('class="rr-about"' in m.value for m in at.markdown)  # the demo's facts are listed under About you
     reset = next(b for b in at.sidebar.button if b.label == "Reset")
     reset.click().run()
     assert not at.exception
-    assert not any('class="rr-chip"' in m.value for m in at.markdown)
+    assert not any('class="rr-about"' in m.value for m in at.markdown)
     assert len(at.chat_message) == 1  # just the greeting
 def test_chat_turn_updates_panel_and_transcript():
     from tests.test_agent import FakeClient, text_msg, tool_use_msg
@@ -44,7 +44,7 @@ def test_chat_turn_updates_panel_and_transcript():
     at.chat_input[0].set_value("I'm in Worcester").run()
     assert not at.exception
     assert [m.markdown[0].value for m in at.chat_message][-2:] == ["I'm in Worcester", "Thanks!"]
-    assert any('class="rr-chip"' in m.value and "Worcester" in m.value for m in at.markdown)
+    assert any('class="rr-about"' in m.value and "Worcester" in m.value for m in at.markdown)
 def test_chat_api_error_shows_message_and_keeps_nothing():
     from tests.test_agent import APIConnectionErrorStub, FakeClient
     at = AppTest.from_file(APP).run()
@@ -83,3 +83,43 @@ def test_step_dates_not_repeated():
 def test_css_leaves_icon_font_alone():
     from ui.render import CSS
     assert ':not([data-testid="stIconMaterial"])' in CSS or '[class*="st-"]' not in CSS
+
+# Progressive panel: About you first, results only once the required questions are done
+def _panel_text(plan) -> str:
+    from unittest.mock import MagicMock
+    from ui.render import render_plan
+    c = MagicMock()
+    render_plan(plan, c)
+    calls = [call for name in ("subheader", "caption", "markdown", "warning") for call in getattr(c, name).call_args_list]
+    return "\n".join(str(a) for call in calls for a in call.args)
+
+def test_panel_hides_results_until_required_questions_done():
+    from engine.profile import Profile
+    from tests.helpers import full
+    data = load_rule_data()
+    partial = build_plan(Profile(town="Cambridge", heating_fuel="oil"), data, D)
+    assert not partial.results_ready
+    text = _panel_text(partial)
+    assert "About you" in text and "Cambridge" in text and "questions answered" in text
+    for h in ("You qualify for", "Next steps", "You could unlock"): assert h not in text
+    done = build_plan(full(annual_use_amount=None, annual_use_unit=None), data, D)
+    assert done.results_ready  # optional savings questions don't hold the results back
+    text = _panel_text(done)
+    assert text.index("About you") < text.index("You qualify for") < text.index("Next steps")
+    assert "questions answered" not in text
+
+def test_progress_counts_required_questions():
+    from engine.profile import Profile
+    data = load_rule_data()
+    answered, total = build_plan(Profile(), data, D).progress
+    assert answered == 0 and 12 <= total <= 18
+    answered, total = build_plan(Profile(town="Cambridge", heating_fuel="oil"), data, D).progress
+    assert answered == 2 and total > answered
+
+def test_progress_says_around_15():
+    from engine.profile import Profile
+    from ui.render import progress_text
+    from agent.prompts import SYSTEM_PROMPT
+    data = load_rule_data()
+    assert progress_text(build_plan(Profile(town="Cambridge"), data, D)).startswith("1 of around 15 questions answered.")
+    assert "around 15 short questions" in SYSTEM_PROMPT

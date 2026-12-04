@@ -1,6 +1,8 @@
 """Render the rebate plan: as Streamlit elements for the panel, and as Markdown for the download."""
 from html import escape
 
+from config import QUESTION_ESTIMATE
+
 from engine.plan import RebateLine, RebatePlan
 from engine.rules import Outcome
 
@@ -17,13 +19,22 @@ h1 { font-weight: 750; letter-spacing: -0.01em; }
 .rr-badge { font-size: 0.8rem; font-weight: 600; margin-left: 0.5rem; }
 .rr-line.ok .rr-badge { color: #1F6B54; } .rr-line.if .rr-badge { color: #8A5A12; } .rr-line.no .rr-badge { color: #4A5868; }
 .rr-meta { font-size: 0.85rem; color: #4A5868; }
-.rr-chip { display: inline-block; background: #E4ECF1; border-radius: 4px; padding: 0.1rem 0.45rem; margin: 0 0.3rem 0.3rem 0; font-size: 0.85rem; }
+.rr-about { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; margin: 0 0 0.8rem; font-size: 0.95rem; }
+.rr-about dt { color: #4A5868; } .rr-about dd { margin: 0; font-weight: 600; }
 </style>
 """
 
 BADGE = {Outcome.ELIGIBLE: ("ok", "Qualifies"), Outcome.ELIGIBLE_IF: ("if", "Qualifies if…"),
          Outcome.NOT_ELIGIBLE: ("no", "Doesn't qualify")}
-EMPTY_PLAN = "Nothing yet. Answer a few questions in the chat and your rebates appear here."
+EMPTY_ABOUT = "Nothing yet. Your answers will show up here."
+NOTHING_QUALIFIES = "Nothing qualifies yet."
+
+
+def progress_text(plan: RebatePlan) -> str:
+    answered, _ = plan.progress
+    done = (f"{answered} of around {QUESTION_ESTIMATE} questions answered." if answered < QUESTION_ESTIMATE
+            else f"{answered} questions answered, almost done.")
+    return f"{done} Your rebates appear here once we're done."
 
 
 def money(n: int) -> str:
@@ -104,8 +115,23 @@ def _line_html(l: RebateLine) -> str:
     return "".join(parts)
 
 
+def about_html(plan: RebatePlan) -> str:
+    rows = "".join(f"<dt>{escape(k)}</dt><dd>{escape(v)}</dd>" for k, v in plan.profile_chips)
+    return f'<dl class="rr-about">{rows}</dl>'
+
+
 def render_plan(plan: RebatePlan, container) -> None:
+    """About you fills in as answers come; the results appear only once the required questions are done."""
     c = container
+    c.subheader("About you")
+    if plan.profile_chips:
+        c.markdown(about_html(plan), unsafe_allow_html=True)
+    else:
+        c.caption(EMPTY_ABOUT)
+    if not plan.results_ready:
+        c.caption(progress_text(plan))
+        return
+
     for w in plan.warnings:
         c.warning(w)
     c.subheader("You qualify for")
@@ -113,7 +139,7 @@ def render_plan(plan: RebatePlan, container) -> None:
     if lines:
         c.markdown("".join(_line_html(l) for l in lines), unsafe_allow_html=True)
     else:
-        c.caption(EMPTY_PLAN)
+        c.caption(NOTHING_QUALIFIES)
     if plan.not_eligible:
         exp = c.expander(f"Not a fit ({len(plan.not_eligible)})", expanded=not lines)
         exp.markdown("".join(_line_html(l) for l in plan.not_eligible), unsafe_allow_html=True)
@@ -142,10 +168,3 @@ def render_plan(plan: RebatePlan, container) -> None:
         c.subheader("Rough savings")
         c.markdown(savings_sentence(s))
         c.caption("Rough estimate. " + " ".join(s.notes[1:]))
-
-    c.subheader("What we know")
-    if plan.profile_chips:
-        c.markdown("".join(f'<span class="rr-chip">{escape(k)}: {escape(v)}</span>' for k, v in plan.profile_chips),
-                   unsafe_allow_html=True)
-    else:
-        c.caption("Nothing yet.")

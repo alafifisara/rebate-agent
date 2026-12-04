@@ -168,12 +168,19 @@ A dataclass where every field is optional (`None` = unknown):
   - Cite search results.
   - Say "you qualify if…" when conditions are unknown.
   - Convert a stated income to a band and don't repeat it back.
-  - Note it isn't affiliated with Mass Save and that terms are 2026.
+  - Never introduce itself or repeat its name; the app's fixed greeting already did that.
+  - After the town: call `lookup_utility`, ask one question to confirm the electric company ("Cambridge is usually served by Eversource. Is that who sends your electric bill?"), and leave gas until the person says they heat with natural gas. If the town isn't found, ask them to check the spelling or name their electric company. Don't repeat panel warnings such as the install deadline unless asked about timing.
+  - In the first reply, say in one sentence that it uses 2026 terms and will ask around 15 short questions (fewer if some don't apply) to work out which rebates the person qualifies for. The number is `QUESTION_ESTIMATE` in `config.py`; the actual count from the question order in `engine/plan.py` is about 14–18 depending on the answers, plus 2 optional ones for a savings estimate.
+  - Mention not being affiliated with Mass Save only when asked who it is (the app header already says so).
+  - Keep replies to the point: one or two short sentences, then the next question. Answer first, with no greeting, filler or restating what the person said.
+  - Don't repeat rebates, amounts or steps the side panel already shows; mention only what changed or what was asked.
+  - Answer fine-print questions in a sentence or two with the citation, and give more only if asked.
   - Politely decline anything off-topic.
 - **Message history:** stored in session state as full API content blocks, appended unchanged every turn.
 
 ### 6. UI (`app.py`)
 - `st.columns([3, 2])`: chat on the left, plan on the right, with a placeholder re-rendered whenever `update_profile` runs.
+- The panel fills in progressively. It starts with **About you** (one "label: value" line per answer), plus a progress line ("4 of around 15 questions answered. Your rebates appear here once we're done.", using the same `QUESTION_ESTIMATE`; past 15 it says "almost done"). The results (warnings such as the install deadline, You qualify for, You could unlock, Next steps, Couldn't confirm, Rough savings) appear only when `RebatePlan.results_ready` is true: every required question is answered, or nothing can qualify. The two optional fuel-use questions don't hold the results back; answering them adds Rough savings.
 - Header: product name + "Not affiliated with Mass Save · 2026 program terms."
 - Sidebar: "Load demo persona" buttons (pre-seed the profile or a first message), "Reset", "Download plan" (Markdown/HTML).
 - Visual polish uses the frontend-design skill at build time; it isn't decided here.
