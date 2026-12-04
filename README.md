@@ -60,7 +60,7 @@ The sidebar's demo buttons load a persona's answers straight into the plan, with
 1. **Worcester homeowner, oil heat:** qualifies for the whole-home rebate, up to $8,500.
 2. **Lowell landlord, gas heat, 3-unit building:** qualifies for the partial-home rebate, plus two $500 bonuses they could unlock.
 3. **Oil heat in a municipal-electric town:** not covered by Mass Save, and the agent explains why (form p.2, footnote 2).
-4. **Income-qualified household:** moved to the enhanced rebate, up to $16,000, once income is confirmed.
+4. **Income-qualified household, oil heat:** moved to the enhanced rebate, up to $16,000. It shows "qualifies if" because the enhanced rebate needs every weatherization upgrade from the energy assessment done, and this household hasn't done theirs yet.
 
 ## Data sources
 
