@@ -7,7 +7,7 @@ from engine.rules import Outcome
 CSS = """
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;750&display=swap');
-html, body, [class*="st-"], .stMarkdown, .stChatMessage { font-family: 'Public Sans', system-ui, sans-serif; }
+html, body, .stMarkdown, .stChatMessage, [class*="st-"]:not([data-testid="stIconMaterial"]) { font-family: 'Public Sans', system-ui, sans-serif; }
 h1 { font-weight: 750; letter-spacing: -0.01em; }
 .rr-line { border-left: 4px solid #6B7A8C; padding: 0.35rem 0 0.35rem 0.8rem; margin: 0.4rem 0 0.8rem; }
 .rr-line.ok { border-color: #1F6B54; }
@@ -73,7 +73,7 @@ def plan_to_markdown(plan: RebatePlan) -> str:
     md += ["", "## You could unlock"]
     md += [f"- {u.action}" + (f" (+{money(u.amount)})" if u.amount else "") + f" Source: {u.source}" for u in plan.unlocks] or ["- Nothing extra to unlock right now."]
     md += ["", "## Next steps"]
-    md += [f"{i}. **{s.title}**" + (f" (by {s.due:%b} {s.due.day}, {s.due.year})" if s.due else "") + f"  \n   {s.detail}"
+    md += [f"{i}. **{s.title}**  \n   {s.detail}"  # dated steps already carry the date in their title
            for i, s in enumerate(plan.next_steps, 1)]
     md += ["", "## Couldn't confirm"]
     md += [f"- {u}" for u in plan.unconfirmed] or ["- Nothing outstanding."]
@@ -127,7 +127,7 @@ def render_plan(plan: RebatePlan, container) -> None:
     c.subheader("Next steps")
     if plan.next_steps:
         c.markdown("\n".join(
-            f"{i}. **{s.title}**" + (f" — by {s.due:%b} {s.due.day}, {s.due.year}" if s.due else "")
+            f"{i}. **{s.title}**"
             for i, s in enumerate(plan.next_steps, 1)))
         c.expander("Step details").markdown("\n\n".join(f"**{s.title}.** {s.detail}" for s in plan.next_steps))
 

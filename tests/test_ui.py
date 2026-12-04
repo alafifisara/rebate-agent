@@ -77,3 +77,9 @@ def test_up_to_amount_says_up_to():
     plan = build_plan(persona_profile("persona_4"), load_rule_data(), D)
     enh = next(l for l in plan.qualified + plan.eligible_if if l.rebate_id == "enhanced_whole")
     assert format_amount(enh) == "Up to $16,000"
+def test_step_dates_not_repeated():
+    md = plan_to_markdown(build_plan(persona_profile("persona_1"), load_rule_data(), D))
+    assert md.count("December 31, 2026") == 1 and "Dec 31, 2026" not in md
+def test_css_leaves_icon_font_alone():
+    from ui.render import CSS
+    assert ':not([data-testid="stIconMaterial"])' in CSS or '[class*="st-"]' not in CSS

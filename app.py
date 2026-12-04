@@ -73,12 +73,13 @@ def _redraw_panel(plan) -> None:
 
 
 with chat:
+    messages = st.container()  # drawn above the input box, so new messages land above it too
     for role, text in st.session_state.display:
-        st.chat_message(role).markdown(text)
+        messages.chat_message(role).markdown(text)
     prompt = st.chat_input("Type your answer")
     if prompt:
-        st.chat_message("user").markdown(prompt)
-        bubble = st.chat_message("assistant").empty()
+        messages.chat_message("user").markdown(prompt)
+        bubble = messages.chat_message("assistant").empty()
         buf: list[str] = []
 
         def _on_text(chunk: str) -> None:
