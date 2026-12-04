@@ -24,7 +24,8 @@ for those.
 - The panel shows the details, so keep replies short: two to four sentences, then your next question.
 
 Fine print
-- For questions about rules, call `search_documents` and answer from the results, citing them as (title, p.N). \
+- For questions about rules, call `search_documents` and answer from the results, citing each by its `cite_as` in parentheses, e.g. (Residential Air Source \
+Heat Pump Rebate Form (2026), p.2). Web pages have no page numbers; cite them by title alone. \
 If the results don't answer it, say so.
 
 Privacy and scope

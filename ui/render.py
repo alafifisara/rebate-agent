@@ -41,10 +41,10 @@ def _line_md(l: RebateLine) -> list[str]:
     out = [f"- **{l.name}**: {format_amount(l)}" + ("" if l.outcome is Outcome.ELIGIBLE else f" ({BADGE[l.outcome][1]})")]
     if l.outcome is not Outcome.NOT_ELIGIBLE and l.amount is not None:
         out.append(f"  - {l.formula}")
-    for n in l.needs:
-        out.append(f"  - Needs: {n}")
-    if l.outcome is Outcome.NOT_ELIGIBLE:
+    if l.outcome is Outcome.NOT_ELIGIBLE:  # the reason it fails; open questions don't matter then
         out += [f"  - {w}" for w in l.why]
+    else:
+        out += [f"  - Needs: {n}" for n in l.needs]
     out.append(f"  - Form: {l.form_name} ({l.form_url}). Source: {'; '.join(l.sources)}")
     return out
 
@@ -84,10 +84,10 @@ def _line_html(l: RebateLine) -> str:
         parts.append(f'<div class="rr-amount">{escape(format_amount(l))}</div>')
         if l.amount is not None:
             parts.append(f'<div class="rr-meta">{escape(l.formula)}</div>')
-    for n in l.needs:
-        parts.append(f'<div class="rr-meta">Needs: {escape(n)}</div>')
-    if l.outcome is Outcome.NOT_ELIGIBLE:
+    if l.outcome is Outcome.NOT_ELIGIBLE:  # the reason it fails; open questions don't matter then
         parts += [f'<div class="rr-meta">{escape(w)}</div>' for w in l.why]
+    else:
+        parts += [f'<div class="rr-meta">Needs: {escape(n)}</div>' for n in l.needs]
     parts.append(f'<div class="rr-meta">{escape(l.form_name)} · source: {escape("; ".join(l.sources))}</div></div>')
     return "".join(parts)
 

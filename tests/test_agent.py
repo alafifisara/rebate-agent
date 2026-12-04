@@ -86,3 +86,6 @@ def test_tools_strict_and_closed():
     assert all(t["strict"] is True and t["input_schema"]["additionalProperties"] is False for t in TOOLS)
 def test_unknown_tool_is_error():
     assert dispatch("rm_rf", {}, AgentState.create(D))[1] is True
+def test_search_result_carries_cite_as():
+    hits = json.loads(dispatch("search_documents", {"query": "tenant permission rebate payee rental"}, AgentState.create(D))[0])
+    assert hits[0]["cite_as"] == "Residential Air Source Heat Pump Rebate Form (2026), p.4"

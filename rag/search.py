@@ -27,6 +27,7 @@ class Hit:
     page: int
     text: str
     score: float
+    cite_as: str = ""  # "Title, p.N" for PDFs; just the title for web pages, whose chunk numbers aren't pages
 
 
 class Corpus:
@@ -45,5 +46,6 @@ class Corpus:
         scores = [s * c.get("boost", 1.0) for s, c in zip(self._bm25.get_scores(terms), self.chunks)]
         # Stable sort: equal scores keep manifest order, so the main rebate form wins ties.
         order = sorted(range(len(scores)), key=lambda i: -scores[i])[:k]
-        return [Hit(c["doc_id"], c["title"], c["url"], c["page"], c["text"][:MAX_TEXT], float(scores[i]))
+        return [Hit(c["doc_id"], c["title"], c["url"], c["page"], c["text"][:MAX_TEXT], float(scores[i]),
+                    f'{c["title"]}, p.{c["page"]}' if c.get("is_pdf", True) else c["title"])
                 for i in order if scores[i] > 0 for c in [self.chunks[i]]]

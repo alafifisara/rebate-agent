@@ -52,3 +52,9 @@ def test_chat_api_error_shows_message_and_keeps_nothing():
     at.chat_input[0].set_value("hello").run()
     assert any("Couldn't reach the assistant" in e.value for e in at.error)
     assert at.session_state["history"] == []
+def test_not_a_fit_line_gives_reason_not_needs():
+    from ui.render import _line_html
+    plan = build_plan(persona_profile("persona_3"), load_rule_data(), D)
+    whole = next(l for l in plan.not_eligible if l.rebate_id == "whole_home")
+    for out in (_line_html(whole), plan_to_markdown(plan)):
+        assert "Mass Save sponsor" in out and "Needs:" not in out

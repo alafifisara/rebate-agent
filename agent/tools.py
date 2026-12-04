@@ -52,7 +52,7 @@ TOOLS: list[dict] = [
     },
     {
         "name": "search_documents",
-        "description": "Search the Mass Save documents for fine print. Cite results as (title, p.N).",
+        "description": "Search the Mass Save documents for fine print. Cite each result by its cite_as, in parentheses.",
         "strict": True,
         "input_schema": {
             "type": "object",
@@ -108,7 +108,7 @@ def dispatch(name: str, tool_input: dict, state: AgentState) -> tuple[str, bool]
             return json.dumps(asdict(state.towns.lookup(tool_input.get("town", "")))), False
         if name == "search_documents":
             hits = state.corpus.search(tool_input.get("query", ""))
-            return json.dumps([{"title": h.title, "doc_id": h.doc_id, "page": h.page, "url": h.url, "text": h.text}
+            return json.dumps([{"cite_as": h.cite_as, "title": h.title, "doc_id": h.doc_id, "page": h.page, "url": h.url, "text": h.text}
                                for h in hits]), False
         return json.dumps({"error": f"unknown tool {name}"}), True
     except Exception as e:  # a tool bug must reach the model as an error, not crash the turn

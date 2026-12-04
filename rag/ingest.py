@@ -48,7 +48,7 @@ def ingest(docs_dir: Path = DATA_DIR / "docs") -> int:
         pages = _pdf_pages(path) if path.suffix.lower() == ".pdf" else _txt_chunks(path)
         for page, text in pages:
             chunks.append({"doc_id": doc["doc_id"], "title": doc["title"], "url": doc["url"], "page": page,
-                           "boost": float(doc.get("boost", 1.0)), "text": text})
+                           "boost": float(doc.get("boost", 1.0)), "is_pdf": path.suffix.lower() == ".pdf", "text": text})
     (docs_dir / "chunks.json").write_text(json.dumps(chunks, ensure_ascii=False, indent=1), encoding="utf-8")
     return len(chunks)
 
