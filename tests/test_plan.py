@@ -50,3 +50,8 @@ def test_moderate_income_gas_home_keeps_standard():
     assert "enhanced_whole" in {l.rebate_id for l in plan.not_eligible}
 def test_low_income_points_to_income_eligible_program():
     assert any("Income Eligible" in u for u in build_plan(full(income_tier="low"), data, D).unconfirmed)
+
+# Final review fixes
+def test_declined_income_does_not_ask_household_size():
+    plan = build_plan(full(income_tier="declined", household_size=None), load_rule_data(), D)
+    assert plan.next_question is None or plan.next_question.field not in ("household_size", "income_tier")

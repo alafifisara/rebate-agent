@@ -98,8 +98,13 @@ def dispatch(name: str, tool_input: dict, state: AgentState) -> tuple[str, bool]
     """Run one tool. Returns (json content, is_error). Never raises for bad input."""
     try:
         if name == "update_profile":
+            old_profile = state.profile
             state.profile, errors = apply_updates(state.profile, tool_input.get("updates", []))
-            state.rebuild()
+            try:
+                state.rebuild()
+            except Exception:
+                state.profile = old_profile  # keep the last profile that produced a plan
+                raise
             out = {"recorded": _known(state.profile), "plan": plan_summary(state.plan)}
             if errors:
                 out["errors"] = errors

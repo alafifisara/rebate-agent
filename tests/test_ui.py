@@ -58,3 +58,22 @@ def test_not_a_fit_line_gives_reason_not_needs():
     whole = next(l for l in plan.not_eligible if l.rebate_id == "whole_home")
     for out in (_line_html(whole), plan_to_markdown(plan)):
         assert "Mass Save sponsor" in out and "Needs:" not in out
+
+# Final review fixes
+def test_negative_savings_reads_as_costing_more():
+    from engine.savings import Assumptions, estimate_savings
+    from ui.render import savings_sentence
+    from tests.helpers import full
+    a = Assumptions.load()
+    p = full(heating_fuel="natural_gas", gas_utility="National Grid", annual_use_amount=800, annual_use_unit="therms")
+    s = estimate_savings(p, a, None)
+    assert s.annual_savings < 0
+    text = savings_sentence(s)
+    assert "more" in text and "$-" not in text and f"${round(-s.annual_savings):,}" in text
+    md = plan_to_markdown(build_plan(p, load_rule_data(), D, lambda prof, hi: estimate_savings(prof, a, hi)))
+    assert "$-" not in md
+def test_up_to_amount_says_up_to():
+    from ui.render import format_amount
+    plan = build_plan(persona_profile("persona_4"), load_rule_data(), D)
+    enh = next(l for l in plan.qualified + plan.eligible_if if l.rebate_id == "enhanced_whole")
+    assert format_amount(enh) == "Up to $16,000"

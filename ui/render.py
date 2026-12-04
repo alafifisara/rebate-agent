@@ -34,7 +34,19 @@ def format_amount(line: RebateLine) -> str:
     if line.amount is None:
         return line.formula
     lo, hi = line.amount
-    return money(lo) if lo == hi else f"{money(lo)}–{money(hi)}"
+    text = money(lo) if lo == hi else f"{money(lo)}–{money(hi)}"
+    return f"Up to {text}" if line.formula.lower().startswith("up to") else text
+
+
+def savings_sentence(s, with_payback: bool = True) -> str:
+    """One plain sentence for the rough savings estimate; heat pumps can cost more than cheap gas."""
+    fuel, elec = money(round(s.current_cost)), money(round(s.heat_pump_cost))
+    if s.annual_savings > 0:
+        out = f"About **{money(round(s.annual_savings))} a year** less than today's heating fuel ({fuel} fuel vs {elec} electricity)."
+        return out + (f" Payback about {s.payback_years:.1f} years after the rebate."
+                      if with_payback and s.payback_years is not None else "")
+    return (f"About **{money(round(-s.annual_savings))} a year** more than today's heating fuel ({fuel} fuel vs {elec} "
+            "electricity) at current prices.")
 
 
 def _line_md(l: RebateLine) -> list[str]:
@@ -67,9 +79,9 @@ def plan_to_markdown(plan: RebatePlan) -> str:
     md += [f"- {u}" for u in plan.unconfirmed] or ["- Nothing outstanding."]
     if plan.savings is not None:
         s = plan.savings
-        md += ["", "## Rough savings", f"- Today's heating fuel: about {money(round(s.current_cost))} a year",
-               f"- Heat pump electricity: about {money(round(s.heat_pump_cost))} a year ({round(s.heat_pump_kwh):,} kWh)",
-               f"- Difference: about {money(round(s.annual_savings))} a year"]
+        md += ["", "## Rough savings", f"- {savings_sentence(s, with_payback=False).replace('**', '')}",
+               f"- Today's heating fuel: about {money(round(s.current_cost))} a year",
+               f"- Heat pump electricity: about {money(round(s.heat_pump_cost))} a year ({round(s.heat_pump_kwh):,} kWh)"]
         if s.payback_years is not None:
             md.append(f"- Net cost after rebate {money(round(s.net_cost))}, payback about {s.payback_years:.1f} years")
         md += [f"- {n}" for n in s.notes]
@@ -128,9 +140,7 @@ def render_plan(plan: RebatePlan, container) -> None:
     if plan.savings is not None:
         s = plan.savings
         c.subheader("Rough savings")
-        c.markdown(f"About **{money(round(s.annual_savings))} a year** less than today's heating fuel "
-                   f"({money(round(s.current_cost))} fuel vs {money(round(s.heat_pump_cost))} electricity)."
-                   + (f" Payback about {s.payback_years:.1f} years after the rebate." if s.payback_years is not None else ""))
+        c.markdown(savings_sentence(s))
         c.caption("Rough estimate. " + " ".join(s.notes[1:]))
 
     c.subheader("What we know")

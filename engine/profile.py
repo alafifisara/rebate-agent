@@ -1,4 +1,5 @@
 """The home profile: what the user has told us, with validation and derived eligibility facts."""
+import math
 from dataclasses import dataclass, fields, replace
 
 FUELS = ("oil", "propane", "electric_resistance", "natural_gas", "none_or_other")
@@ -125,14 +126,21 @@ def _parse(name: str, raw: str):
             f = float(s.replace(",", "").lstrip("$"))
         except ValueError:
             raise ValueError(f"{name}: '{raw}' must be a whole number") from None
-        if not f.is_integer():
+        if not math.isfinite(f) or not f.is_integer():
             raise ValueError(f"{name}: '{raw}' must be a whole number")
+        if f <= 0:
+            raise ValueError(f"{name}: '{raw}' must be greater than zero")
         return int(f)
     if typ is float:
         try:
-            return float(s.replace(",", "").lstrip("$"))
+            f = float(s.replace(",", "").lstrip("$"))
         except ValueError:
             raise ValueError(f"{name}: '{raw}' must be a number") from None
+        if not math.isfinite(f):
+            raise ValueError(f"{name}: '{raw}' must be a number")
+        if f <= 0:
+            raise ValueError(f"{name}: '{raw}' must be greater than zero")
+        return f
     if choices:
         norm = s.lower().replace(" ", "_").replace("-", "_")
         if norm not in choices:
@@ -158,12 +166,16 @@ def apply_updates(profile: Profile, updates: list[dict[str, str]]) -> tuple[Prof
             changes[name] = _parse(name, raw)
         except ValueError as e:
             errors.append(str(e))
+    if ("electric_utility" in changes and "electric_is_municipal" not in changes
+            and changes["electric_utility"] != profile.electric_utility):
+        changes["electric_is_municipal"] = None  # the old flag described the old utility; ask again
     return replace(profile, **changes), errors
 
 
-def _is_sponsor(utility: str, sponsors: frozenset[str]) -> bool:
-    u = utility.casefold()
-    return any(s.casefold() in u for s in sponsors)
+def _is_sponsor(utility: str, sponsors: frozenset[str]) -> bool | None:
+    """A split town's lookup string ("A / B") is decided only when every part agrees; otherwise unknown, so we ask."""
+    parts = {any(sp.casefold() in part.casefold() for sp in sponsors) for part in utility.split(" / ")}
+    return parts.pop() if len(parts) == 1 else None
 
 
 def _sponsor_ok(p: Profile) -> bool | None:

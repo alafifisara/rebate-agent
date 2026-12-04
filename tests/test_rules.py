@@ -50,3 +50,8 @@ def test_enhanced_needs_all_weatherization():
     r = evaluate(full(weatherization_status="hea_under_1000"), data)["enhanced_whole"]
     assert r.outcome is Outcome.ELIGIBLE_IF and [c.condition_id for c in r.open] == ["c_enh_wx"]
     assert amount_range(data.rebates["enhanced_whole"], None) == (16000, 16000)
+
+# Final review fixes
+def test_enhanced_whole_requires_1_to_4_units():
+    res = evaluate(full(income_tier="moderate", home_type="5_plus_unit", project_scope="whole"), load_rule_data())
+    assert res["enhanced_whole"].outcome is Outcome.NOT_ELIGIBLE

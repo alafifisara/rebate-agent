@@ -51,6 +51,13 @@ def run_turn(
                 message = stream.get_final_message()
 
             history.append({"role": "assistant", "content": message.content})
+            orphans = [b for b in message.content if b.type == "tool_use"]
+            if message.stop_reason != "tool_use" and orphans:
+                # A reply cut off (max_tokens) or refused mid tool call: every tool_use needs a tool_result,
+                # or every later request in this chat is rejected.
+                history.append({"role": "user", "content": [
+                    {"type": "tool_result", "tool_use_id": b.id, "content": "Not run: the reply was cut off.", "is_error": True}
+                    for b in orphans]})
 
             if message.stop_reason == "refusal":
                 emit(("\n\n" if emitted else "") + REFUSAL_TEXT)

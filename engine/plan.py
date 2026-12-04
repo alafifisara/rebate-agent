@@ -204,7 +204,7 @@ def next_question(profile: Profile, data: RuleData, plan_results: list[RebateLin
         ("weatherization_status", not (p.year_built is not None and p.year_built >= 2000)),
         ("occupied_full_time_winter", True),
         ("new_construction_or_major_reno", True),
-        ("household_size", has_limits),
+        ("household_size", has_limits and p.income_tier is None),
         ("income_tier", has_limits),
         ("system_tons", p.square_footage is None),
         ("square_footage", p.system_tons is None),

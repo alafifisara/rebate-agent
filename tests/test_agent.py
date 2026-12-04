@@ -89,3 +89,19 @@ def test_unknown_tool_is_error():
 def test_search_result_carries_cite_as():
     hits = json.loads(dispatch("search_documents", {"query": "tenant permission rebate payee rental"}, AgentState.create(D))[0])
     assert hits[0]["cite_as"] == "Residential Air Source Heat Pump Rebate Form (2026), p.4"
+
+# Final review fixes
+def test_cut_off_reply_leaves_no_orphan_tool_use():
+    msg = SimpleNamespace(content=[text_block("Let me check"), SimpleNamespace(type="tool_use", id="tu_9", name="lookup_utility", input={"town": "Lowell"})],
+                          stop_reason="max_tokens")
+    hist = []
+    run_turn(FakeClient([msg]), AgentState.create(D), hist, "Lowell", lambda t: None, lambda p: None)
+    ids = [b.id for m in hist if m["role"] == "assistant" for b in m["content"] if b.type == "tool_use"]
+    answered = [b["tool_use_id"] for m in hist if m["role"] == "user" and isinstance(m["content"], list) for b in m["content"]]
+    assert ids == ["tu_9"] and answered == ["tu_9"]
+def test_dispatch_keeps_profile_when_rebuild_fails(monkeypatch):
+    import agent.tools as tools
+    st = AgentState.create(D)
+    monkeypatch.setattr(tools, "build_plan", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("boom")))
+    content, is_error = dispatch("update_profile", {"updates": [{"field": "town", "value": "Lowell"}]}, st)
+    assert is_error and st.profile.town is None
