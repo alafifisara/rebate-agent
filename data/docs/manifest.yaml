@@ -1,9 +1,11 @@
 # Source documents for the rules and for document search. Web pages are saved as visible text only.
+# Optional `boost` multiplies a document's search scores (default 1.0).
 - doc_id: rebate_form
   title: Residential Air Source Heat Pump Rebate Form (2026)
   url: https://www.masssave.com/ASHPRebate
   file: heat-pump-rebate-form.pdf
   retrieved: 2026-12-03  # file supplied by the team (form footer: Oct 2026)
+  boost: 1.1  # the governing form for the standard rebates; wins ties with forms that repeat its fine print
 - doc_id: enhanced_form
   title: Enhanced Residential Heat Pump Rebate Form (2026)
   url: https://www.masssave.com/EnhancedHPRebate
