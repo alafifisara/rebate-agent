@@ -1,0 +1,12 @@
+program_year: 2026
+install_start: 2026-01-01
+install_end: 2026-12-31
+submit_by: 2027-02-28
+# Which rebate tier each income tier routes to. Task 3 adds moderate/low once sourced.
+income_tier_to_rebate_tier:
+  standard: standard
+  declined: standard
+# rough rule of thumb, shown as estimate
+btu_per_sqft_low: 20
+btu_per_sqft_high: 30
+source: "form p.2, p.4"

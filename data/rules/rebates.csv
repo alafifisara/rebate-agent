@@ -1,0 +1,8 @@
+rebate_id,name,tier,scope,amount_type,per_ton,cap,bonus_of,form_name,form_url,status,source,retrieved
+whole_home,Whole-home heat pump rebate,standard,whole,per_ton,2650,8500,,Residential Air Source Heat Pump Rebate Form,MassSave.com/Savings,active,form p.3,2026-12-04
+partial_home,Partial-home heat pump rebate,standard,partial,per_ton,1125,8500,,Residential Air Source Heat Pump Rebate Form,MassSave.com/Savings,active,form p.3,2026-12-04
+partial_weatherization_bonus,Weatherization bonus (partial-home),standard,partial,flat,500,500,partial_home,Residential Air Source Heat Pump Rebate Form,MassSave.com/Savings,active,form p.3,2026-12-04
+partial_sizing_bonus,Sizing bonus (partial-home),standard,partial,flat,500,500,partial_home,Residential Air Source Heat Pump Rebate Form,MassSave.com/Savings,active,form p.3,2026-12-04
+basic_hp,Basic heat pump rebate,basic,any,unknown,,,,Basic Heat Pump Rebate Form,MassSave.com/BasicHPRebate,unknown,form p.2 footnote 5 (MassSave.com/BasicHPRebate),2026-12-04
+enhanced_whole,Enhanced whole-home heat pump rebate (income-based),enhanced,whole,unknown,,,,Enhanced Heat Pump Rebate Form,MassSave.com/EnhancedHPRebate,unknown,form p.2 footnote 1 (MassSave.com/EnhancedHPRebate),2026-12-04
+enhanced_partial,Enhanced partial-home heat pump rebate (income-based),enhanced,partial,unknown,,,,Enhanced Heat Pump Rebate Form,MassSave.com/EnhancedHPRebate,unknown,form p.2 footnote 1,2026-12-04
