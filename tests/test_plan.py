@@ -55,3 +55,18 @@ def test_low_income_points_to_income_eligible_program():
 def test_declined_income_does_not_ask_household_size():
     plan = build_plan(full(income_tier="declined", household_size=None), load_rule_data(), D)
     assert plan.next_question is None or plan.next_question.field not in ("household_size", "income_tier")
+
+def test_about_you_shows_plain_wording():
+    chips = dict(build_plan(full(occupancy="owner_occupied", weatherization_status="hea_under_1000",
+                                 project_scope="whole", heating_fuel="electric_resistance"), data, D).profile_chips)
+    assert chips["You are the"] == "Owner who lives there"
+    assert chips["Current heating fuel"] == "Electric baseboard"
+    assert chips["Project scope"].startswith("Whole-home")
+    assert "_" not in "".join(chips.values())
+def test_deadline_warning_counts_days():
+    assert any(w.startswith("Only 24 days left until the December 31") for w in build_plan(full(), data, D).warnings)
+    assert any(w.startswith("Only 1 day left") for w in build_plan(full(), data, date(2026, 12, 30)).warnings)
+def test_about_you_merges_fuel_use_and_adds_commas():
+    chips = dict(build_plan(full(square_footage=2000, annual_use_amount=800, annual_use_unit="gallons"), data, D).profile_chips)
+    assert chips["Square footage"] == "2,000"
+    assert chips["Yearly fuel use"] == "800 gallons" and "Fuel use unit" not in chips

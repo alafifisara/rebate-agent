@@ -77,7 +77,10 @@ CSS = """
 .rr-about dt, .rr-about dd { padding: 0.35rem 0; border-bottom: 1px solid var(--rr-line); }
 .rr-about dt { color: var(--rr-weak); padding-right: 1.2rem; }
 .rr-about dd { margin: 0; font-weight: 600; text-align: right; }
-@media (max-width: 1100px) {
+.rr-about dt, .rr-about dd { overflow-wrap: normal; word-break: normal; }
+/* Stack label over value when the panel itself is narrow (not the window), so words never split mid-word */
+.rr-about-wrap { container-type: inline-size; }
+@container (max-width: 460px) {
   .rr-about { grid-template-columns: 1fr; }
   .rr-about dt { border-bottom: none; padding-bottom: 0; font-size: 0.85rem; }
   .rr-about dd { text-align: left; padding-top: 0.1rem; }
@@ -237,18 +240,19 @@ def _line_html(l: RebateLine) -> str:
 
 def about_html(plan: RebatePlan) -> str:
     rows = "".join(f"<dt>{escape(k)}</dt><dd>{escape(v)}</dd>" for k, v in plan.profile_chips)
-    return f'<dl class="rr-about">{rows}</dl>'
+    return f'<div class="rr-about-wrap"><dl class="rr-about">{rows}</dl></div>'
 
 
 def render_plan(plan: RebatePlan, container) -> None:
-    """About you fills in as answers come; the results appear only once the required questions are done."""
+    """About you fills in as answers come; the results appear only once the required questions are done.
+    Once they do, the results go first and About you folds away at the bottom, so the answer is the first thing seen."""
     c = container
-    c.subheader("About you")
-    if plan.profile_chips:
-        c.markdown(about_html(plan), unsafe_allow_html=True)
-    else:
-        c.caption(EMPTY_ABOUT)
     if not plan.results_ready:
+        c.subheader("About you")
+        if plan.profile_chips:
+            c.markdown(about_html(plan), unsafe_allow_html=True)
+        else:
+            c.caption(EMPTY_ABOUT)
         c.markdown(progress_html(plan), unsafe_allow_html=True)
         c.caption(progress_text(plan))
         return
@@ -289,3 +293,6 @@ def render_plan(plan: RebatePlan, container) -> None:
         c.subheader("Rough savings")
         c.markdown(savings_sentence(s))
         c.caption("Rough estimate. " + " ".join(s.notes[1:]))
+
+    c.subheader("About you")
+    c.expander(f"Your answers ({len(plan.profile_chips)})").markdown(about_html(plan), unsafe_allow_html=True)

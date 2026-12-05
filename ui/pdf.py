@@ -216,7 +216,7 @@ def _home_summary(plan: RebatePlan) -> str:
     chips = dict(plan.profile_chips)
     home, town = chips.get("Home type"), chips.get("Town")
     if home and town:
-        return f"Prepared for a {home} home in {town}."
+        return f"Prepared for a {home.lower()} home in {town}."
     return f"Prepared for a home in {town}." if town else "Prepared from your answers so far."
 
 

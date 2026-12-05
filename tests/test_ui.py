@@ -105,7 +105,8 @@ def test_panel_hides_results_until_required_questions_done():
     done = build_plan(full(annual_use_amount=None, annual_use_unit=None), data, D)
     assert done.results_ready  # optional savings questions don't hold the results back
     text = _panel_text(done)
-    assert text.index("About you") < text.index("You qualify for") < text.index("Next steps")
+    # results first; About you moves to the bottom once there is an answer to show
+    assert text.index("You qualify for") < text.index("Next steps") < text.index("About you")
     assert "questions answered" not in text
 
 def test_progress_counts_required_questions():

@@ -65,7 +65,7 @@ with st.sidebar:
 st.markdown(header_html(), unsafe_allow_html=True)
 st.caption("Not affiliated with Mass Save · 2026 program terms")
 
-chat, panel = st.columns([3, 2], gap="large")
+chat, panel = st.columns([1, 1], gap="large")  # the plan is the main result, so it gets as much room as the chat
 state: AgentState = st.session_state.state
 
 with panel:

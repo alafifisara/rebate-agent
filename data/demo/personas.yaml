@@ -32,7 +32,7 @@ persona_1:
       whole_home: {outcome: ELIGIBLE, amount: [8500, 8500]}
     absent: [partial_home, enhanced_whole]
     unlock_amounts: []
-    warnings_contain: "6 weeks"
+    warnings_contain: "install deadline"
 
 persona_2:
   label: "Demo: Lowell landlord"

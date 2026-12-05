@@ -137,7 +137,34 @@ def _line(r: Rebate, res: RebateResult, tons, cost: int | None) -> RebateLine:
     )
 
 
-def _chip_value(v) -> str:
+# Plain wording for coded answers in the "About you" panel and the PDF. Codes not listed fall back to
+# replacing underscores, so a new code still shows up readably.
+VALUE_LABELS: dict[str, dict[str, str]] = {
+    "heating_fuel": {
+        "oil": "Oil", "propane": "Propane", "electric_resistance": "Electric baseboard",
+        "natural_gas": "Natural gas", "none_or_other": "None or other",
+    },
+    "home_type": {"single_family": "Single-family", "2_4_unit": "2–4 unit", "5_plus_unit": "5+ unit"},
+    "occupancy": {"owner_occupied": "Owner who lives there", "landlord": "Landlord", "renter": "Renter"},
+    "weatherization_status": {
+        "hea_under_1000": "Energy assessment done, under $1,000 of work recommended",
+        "recs_completed_since_2013": "Recommended work done (since 2013)",
+        "no_hea": "No energy assessment yet",
+        "hea_work_not_done": "Energy assessment done, recommended work not done yet",
+    },
+    "project_scope": {
+        "whole": "Whole-home (replace the old heating)",
+        "partial": "Partial-home (keep the old system as backup)",
+        "unsure": "Not sure yet",
+    },
+    "income_tier": {"standard": "Standard", "moderate": "Moderate", "low": "Low", "declined": "Prefer not to say"},
+    "annual_use_unit": {"gallons": "gallons", "therms": "therms", "kwh": "kWh"},
+}
+
+
+def _chip_value(v, field: str | None = None) -> str:
+    if field in VALUE_LABELS and v in VALUE_LABELS[field]:
+        return VALUE_LABELS[field][v]
     if isinstance(v, bool):
         return "Yes" if v else "No"
     if isinstance(v, float) and v.is_integer():
@@ -148,8 +175,20 @@ def _chip_value(v) -> str:
 
 
 def _profile_chips(profile: Profile) -> list[tuple[str, str]]:
-    return [(FIELD_LABELS[f.name], _chip_value(getattr(profile, f.name)))
-            for f in fields(profile) if getattr(profile, f.name) is not None]
+    chips = []
+    for f in fields(profile):
+        v = getattr(profile, f.name)
+        if v is None:
+            continue
+        if f.name == "annual_use_unit" and profile.annual_use_amount is not None:
+            continue  # shown with the amount, as "800 gallons"
+        text = _chip_value(v, f.name)
+        if f.name in ("square_footage", "quoted_install_cost") and isinstance(v, (int, float)):
+            text = f"{round(v):,}" if f.name == "square_footage" else f"${round(v):,}"
+        if f.name == "annual_use_amount" and profile.annual_use_unit:
+            text = f"{round(v):,} {_chip_value(profile.annual_use_unit, 'annual_use_unit')}"
+        chips.append((FIELD_LABELS[f.name], text))
+    return chips
 
 
 QUESTION_HINTS = {
@@ -322,9 +361,12 @@ def build_plan(profile: Profile, data: RuleData, today: date, savings_fn=None) -
     warnings = []
     if today > pr.install_end:
         warnings.append(f"The {pr.program_year} program has closed to new installs; {pr.program_year + 1} terms aren't loaded yet.")
-    elif (pr.install_end - today).days < 42:
+    elif (days_left := (pr.install_end - today).days) < 42:
+        deadline = f"the {_long_date(pr.install_end).rsplit(',', 1)[0]} install deadline"
+        when = f"Today is {deadline}" if days_left == 0 else \
+            f"Only {days_left} day{'s' if days_left != 1 else ''} left until {deadline}"
         warnings.append(
-            f"Less than 6 weeks until the {_long_date(pr.install_end).rsplit(',', 1)[0]} install deadline. The energy assessment "
+            f"{when}. The energy assessment "
             f"→ HEAT Loan → install sequence may not fit, and {pr.program_year + 1} terms may differ."
         )
 
