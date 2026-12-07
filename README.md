@@ -1,6 +1,8 @@
 # rebate-agent
 
-15.071 Project 2: an AI agent that helps Massachusetts homeowners, landlords and renters find the Mass Save heat pump rebates they qualify for.
+15.071 The AI Edge (MIT Sloan, Fall 2026), Project 2 · Audrey DeVault, Paul Bustarret, Charles Loriot, Sara Alafifi
+
+An AI agent that helps Massachusetts homeowners, landlords and renters find the Mass Save heat pump rebates they qualify for.
 
 The user chats with the agent: which town they're in, how they heat, what kind of home it is, whether they own or rent. As they answer, a **personal rebate plan** builds up live in a side panel:
 
@@ -26,6 +28,7 @@ Not affiliated with Mass Save. Uses the 2026 program terms.
 | [Design](docs/superpowers/specs/2026-12-04-rebate-agent-design.md) | What the agent does, scope, the data needed, the demo personas, and the decisions made |
 | [Implementation plan](docs/superpowers/plans/2026-12-04-rebate-agent.md) | 11 tasks, each with its own tests, in build order |
 | [Testing guide](docs/TESTING.md) | How to test the agent: offline tests, demo buttons, what to type in the chat, and the live check |
+| [Baseline](docs/BASELINE.md) | Instructions to run the 4 demo cases against plain Claude (no tools) and score the replies |
 
 Git: this folder is a clone of the team repo [`alafifisara/rebate-agent`](https://github.com/alafifisara/rebate-agent) (`origin`).
 
