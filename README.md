@@ -29,6 +29,7 @@ Not affiliated with Mass Save. Uses the 2026 program terms.
 | [Implementation plan](docs/superpowers/plans/2026-12-04-rebate-agent.md) | 11 tasks, each with its own tests, in build order |
 | [Testing guide](docs/TESTING.md) | How to test the agent: offline tests, demo buttons, what to type in the chat, and the live check |
 | [Baseline](docs/BASELINE.md) | Instructions to run the 4 demo cases against plain Claude (no tools) and score the replies |
+| [Demo Day](docs/DEMO_DAY.md) | The 1-minute pitch script, the live demo plan and short answers for the discussion |
 
 Git: this folder is a clone of the team repo [`alafifisara/rebate-agent`](https://github.com/alafifisara/rebate-agent) (`origin`).
 
