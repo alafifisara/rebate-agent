@@ -26,7 +26,6 @@ Not affiliated with Mass Save. Uses the 2026 program terms.
 | [Design](docs/superpowers/specs/2026-12-04-rebate-agent-design.md) | What the agent does, scope, the data needed, the demo personas, and the decisions made |
 | [Implementation plan](docs/superpowers/plans/2026-12-04-rebate-agent.md) | 11 tasks, each with its own tests, in build order |
 | [Testing guide](docs/TESTING.md) | How to test the agent: offline tests, demo buttons, what to type in the chat, and the live check |
-| [Cost](docs/COST.md) | What a conversation costs to run (we spent $1.12 on all testing and the demo), compared with plain Claude chat |
 
 Git: this folder is a clone of the team repo [`alafifisara/rebate-agent`](https://github.com/alafifisara/rebate-agent) (`origin`).
 
