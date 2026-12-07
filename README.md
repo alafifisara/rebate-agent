@@ -21,7 +21,7 @@ Not affiliated with Mass Save. Uses the 2026 program terms.
 
 ## Project status
 
-**Built.** All 11 tasks of the plan are done, with tests. Since then: shorter agent replies, a panel that fills in as you answer, RebateRoute branding, and a **Save my rebate plan** PDF. The live check against the real Claude API (`RUN_LIVE=1`) has not been run yet. Demo is before Dec 31, 2026.
+**Built.** All 11 tasks of the plan are done, with tests. Since then: shorter agent replies, a panel that fills in as you answer, RebateRoute branding, and a **Save my rebate plan** PDF. The demo video was recorded on Dec 7, 2026 with the chat running live against Claude through MIT Parley. The automated live check (`RUN_LIVE=1`) has still not been run.
 
 | Document | What it is |
 |---|---|
@@ -39,14 +39,19 @@ You need Python 3.13 and, to chat with the agent, Claude API credentials.
 ```bash
 git clone https://github.com/alafifisara/rebate-agent && cd rebate-agent
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-.venv/bin/pytest                      # all offline tests, no API calls: expect ~103 passed, 5 skipped
+.venv/bin/pytest                      # all offline tests, no API calls: expect ~107 passed, 5 skipped
 .venv/bin/streamlit run app.py        # the chat app, at http://localhost:8501
 ```
 
 **Credentials.** The app and the live checks use the Anthropic SDK, which finds credentials on its own. Do one of these:
 
 - `export ANTHROPIC_API_KEY=sk-ant-...` with a key from [console.anthropic.com](https://console.anthropic.com), or
-- `ant auth login` if you have the `ant` CLI.
+- `ant auth login` if you have the `ant` CLI, or
+- **MIT Parley:** create a key on the Parley Platform, then set both variables in the terminal that starts the app
+  (PowerShell: `$env:ANTHROPIC_BASE_URL = "https://parley.api.mit.edu"; $env:ANTHROPIC_API_KEY = "sk-parley-v1-..."`).
+  Set them only in that terminal, not system-wide, so other tools such as Claude Code don't start using the key.
+  Through a gateway like Parley the app asks for each reply whole instead of streaming it, because the gateway can
+  drop stream events; replies appear all at once.
 
 Don't commit a key. `.env` and `.streamlit/secrets.toml` are in `.gitignore`.
 

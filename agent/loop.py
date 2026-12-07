@@ -9,6 +9,12 @@ from engine.plan import RebatePlan
 REFUSAL_TEXT = "Sorry — I can't help with that one. I can help with heat pump rebates."
 
 
+def _via_proxy(client) -> bool:
+    """True when the client talks to a gateway (ANTHROPIC_BASE_URL) rather than Anthropic's own API."""
+    base = str(getattr(client, "base_url", "") or "")
+    return bool(base) and "anthropic.com" not in base
+
+
 def run_turn(
     client,
     state: AgentState,
@@ -32,7 +38,7 @@ def run_turn(
         history.append({"role": "user", "content": user_text})
         for _ in range(max_steps):
             first_chunk = True
-            with client.beta.messages.stream(
+            params = dict(
                 model=MODEL,
                 max_tokens=16000,
                 system=SYSTEM_PROMPT,
@@ -42,13 +48,22 @@ def run_turn(
                 betas=["server-side-fallback-2026-07-01"],
                 fallbacks="default",
                 cache_control={"type": "ephemeral"},
-            ) as stream:
-                for chunk in stream.text_stream:
-                    if first_chunk and emitted and chunk:
-                        emit("\n\n")  # separate text from different steps of the same turn
-                    first_chunk = False if chunk else first_chunk
-                    emit(chunk)
-                message = stream.get_final_message()
+            )
+            if _via_proxy(client):
+                # Gateways such as MIT's Parley can drop stream events, which breaks the SDK's stream assembly.
+                # Ask for the whole reply at once instead and show its text in one go.
+                message = client.beta.messages.create(**params)
+                text = "".join(b.text for b in message.content if b.type == "text")
+                if text:
+                    emit(("\n\n" if emitted else "") + text)
+            else:
+                with client.beta.messages.stream(**params) as stream:
+                    for chunk in stream.text_stream:
+                        if first_chunk and emitted and chunk:
+                            emit("\n\n")  # separate text from different steps of the same turn
+                        first_chunk = False if chunk else first_chunk
+                        emit(chunk)
+                    message = stream.get_final_message()
 
             history.append({"role": "assistant", "content": message.content})
             orphans = [b for b in message.content if b.type == "tool_use"]

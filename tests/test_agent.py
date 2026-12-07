@@ -105,3 +105,22 @@ def test_dispatch_keeps_profile_when_rebuild_fails(monkeypatch):
     monkeypatch.setattr(tools, "build_plan", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("boom")))
     content, is_error = dispatch("update_profile", {"updates": [{"field": "town", "value": "Lowell"}]}, st)
     assert is_error and st.profile.town is None
+
+
+class FakeProxyClient:
+    """A client pointed at a gateway such as MIT's Parley: run_turn must not stream through it."""
+    def __init__(self, script):
+        self.script, self.calls, self.base_url = list(script), [], "https://parley.api.mit.edu"
+        self.beta = SimpleNamespace(messages=SimpleNamespace(create=self._create, stream=self._no_stream))
+    def _create(self, **kw):
+        self.calls.append(kw)
+        return self.script.pop(0)
+    def _no_stream(self, **kw):
+        raise AssertionError("streamed through a proxy")
+
+def test_run_turn_through_proxy_asks_for_whole_reply():
+    client = FakeProxyClient([tool_use_msg("update_profile", {"updates": [{"field": "town", "value": "Worcester"}]}),
+                              text_msg("Thanks!")])
+    st, hist, shown = AgentState.create(D), [], []
+    run_turn(client, st, hist, "I'm in Worcester", on_text=shown.append, on_plan=lambda p: None)
+    assert st.profile.town == "Worcester" and "".join(shown) == "Thanks!" and len(client.calls) == 2
