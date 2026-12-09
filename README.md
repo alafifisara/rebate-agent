@@ -21,7 +21,7 @@ Not affiliated with Mass Save. Uses the 2026 program terms.
 
 ## Project status
 
-**Built.** All 11 tasks of the plan are done, with tests. Since then: shorter agent replies, a panel that fills in as you answer, RebateRoute branding, and a **Save my rebate plan** PDF. The demo video was recorded on Dec 7, 2026 with the chat running live against Claude through MIT Parley. The automated live check (`RUN_LIVE=1`) has still not been run.
+**Built.** All 11 tasks of the plan are done, with tests. Since then: shorter agent replies, a panel that fills in as you answer, RebateRoute branding, and a **Save my rebate plan** PDF. The demo video was recorded on Dec 7, 2026 with the chat running live against Claude through MIT Parley. The automated live check (`RUN_LIVE=1`) passed for all four personas on Dec 7, 2026.
 
 | Document | What it is |
 |---|---|

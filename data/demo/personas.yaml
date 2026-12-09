@@ -25,7 +25,8 @@ persona_1:
     - "It was built in 1960. We had a Mass Save energy assessment and it recommended less than $1,000 of insulation work."
     - "I want to replace the oil boiler completely with heat pumps. The house is about 2,000 square feet."
     - "We live there full time year-round, it's not new construction or a major renovation."
-    - "There are 3 of us, and our income is above that limit."
+    - "There are 3 of us."
+    - "Our income is above that limit."
     - "We burn about 800 gallons of oil a year."
   expect:
     lines:
@@ -61,7 +62,8 @@ persona_2:
     - "I want to add a 2-ton heat pump to one unit and keep the gas boiler for backup."
     - "The building is from 1925. It hasn't been weatherized and the installer hasn't done a Manual J."
     - "The tenant lives there full time. It's an existing building, no major renovation."
-    - "For income, it's a household of 2 and we're above that limit."
+    - "It's a household of 2."
+    - "Our income is above that limit."
   expect:
     lines:
       partial_home: {outcome: ELIGIBLE, amount: [2250, 2250]}
@@ -120,7 +122,8 @@ persona_4:
     - "It was built in 1960. We had a Mass Save energy assessment and it recommended less than $1,000 of insulation work, which we haven't done yet."
     - "I want to replace the oil boiler completely with heat pumps. The house is about 2,000 square feet."
     - "We live there full time year-round, it's not new construction or a major renovation."
-    - "There are 3 of us. Our income is below that limit, but above the lower one."
+    - "There are 3 of us."
+    - "Our income is below that limit, but above the lower one."
   expect:
     lines:
       enhanced_whole: {outcome: ELIGIBLE_IF, amount: [16000, 16000], form_name_contains: "Enhanced"}

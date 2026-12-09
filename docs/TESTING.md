@@ -52,8 +52,9 @@ You can use your own made-up household, or paste a persona's lines one message a
 2. It was built in 1960. We had a Mass Save energy assessment and it recommended less than $1,000 of insulation work.
 3. I want to replace the oil boiler completely with heat pumps. The house is about 2,000 square feet.
 4. We live there full time year-round, it's not new construction or a major renovation.
-5. There are 3 of us, and our income is above that limit.
-6. We burn about 800 gallons of oil a year.
+5. There are 3 of us.
+6. Our income is above that limit. (Send this only after the agent names the limit.)
+7. We burn about 800 gallons of oil a year.
 
 What to look for:
 
