@@ -44,7 +44,7 @@ If the agent asks something these messages didn't cover:
 ## Likely questions
 
 - **How do you stop the AI making up numbers?** Amounts come only from the rules engine. A test fails if Claude states a dollar figure that no tool returned.
-- **Why not just ask Claude directly?** [Paul's baseline result, in one sentence. See [BASELINE.md](BASELINE.md).]
+- **Why not just ask Claude directly?** We asked plain Claude our four cases: it got the rebate amount right in only 1 of 4, cited no sources, and told our landlord they'd likely get nothing. RebateRoute got all 4 right, each with its form page. See [eval/baseline_results.md](../eval/baseline_results.md).
 - **What happens when the rules change?** Each rule is a row in a table with its source. When Mass Save publishes the 2027 terms, they get added as new rows.
 - **Who pays?** One utility sponsors a pilot in its territory, and each plan links to that utility's energy assessment booking, HEAT Loan and installers. Mass Save keeps the final eligibility decision.
 - **What doesn't it handle yet?** Its income limits come from the statewide table, which is the lowest, so it may miss households that qualify under their area's higher limit. It hasn't confirmed whether the $8,500 cap applies per unit in 2–4 unit buildings. It covers 2026 rules only.
