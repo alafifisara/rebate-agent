@@ -22,10 +22,11 @@ The slot is a 1-minute pitch followed by 3–4 minutes of discussion. Keep the s
 3. I want to add a 2-ton heat pump to one unit and keep the gas boiler for backup.
 4. The building is from 1925. It hasn't been weatherized and the installer hasn't done a Manual J.
 
-**During the discussion,** say the conversation was started beforehand, then send these two live:
+**During the discussion,** say the conversation was started beforehand, then send these three live:
 
 5. The tenant lives there full time. It's an existing building, no major renovation.
-6. For income, it's a household of 2 and we're above that limit.
+6. It's a household of 2.
+7. Our income is above that limit. (Send this only after the agent names the limit.)
 
 The plan should show a $2,250 partial-home rebate, two $500 bonuses the landlord could still get (Manual J sizing and weatherization), and a step to get the tenant's permission.
 
